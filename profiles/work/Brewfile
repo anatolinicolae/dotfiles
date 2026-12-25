@@ -56,13 +56,14 @@ cask "istat-menus"
 cask "insta360-link-controller"
 cask "jetbrains-toolbox"
 cask "orbstack"
-cask "raycast"
+cask "search-browser"
 cask "session-manager-plugin"
 cask "sublime-text"
 cask "tableplus"
 cask "tailscale-app"
 cask "tower"
 cask "visual-studio-code"
+cask "vorssaint"
 
 # Mac App Store
 mas "Bitwarden", id: 1352778147
