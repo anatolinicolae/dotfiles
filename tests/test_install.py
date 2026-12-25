@@ -59,11 +59,28 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(backup.read_text(), "first backup")
         self.assertTrue(collision.is_symlink())
         self.assertEqual((self.home / ".zshrc.backup.2").read_text(), "current config")
-        self.assertEqual(target.resolve(), ROOT / "zsh/.zshrc")
+        self.assertIn('source "$DOTFILES/zsh/.zshrc"\n', target.read_text())
+        with target.open("a") as file:
+            file.write("# Added by a tool\n")
+        installed = target.read_text()
 
         result = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse((self.home / ".zshrc.backup.3").exists())
+        self.assertEqual(target.read_text(), installed)
+
+    def test_zshrc_symlink_becomes_a_file_without_touching_the_repo(self):
+        source = ROOT / "zsh/.zshrc"
+        original = source.read_text()
+        self.addCleanup(source.write_text, original)
+        target = self.home / ".zshrc"
+        target.symlink_to(source)
+
+        result = self.run_installer()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(target.is_symlink())
+        self.assertIn('source "$DOTFILES/zsh/.zshrc"\n', target.read_text())
+        self.assertEqual(source.read_text(), original)
 
     def test_new_secrets_are_private_even_with_permissive_umask(self):
         previous = os.umask(0o022)

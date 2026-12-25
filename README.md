@@ -44,7 +44,7 @@ The installer will:
 2. Ask for a profile (`work`, `personal`, or `agent`)
 3. Run `brew bundle` for that profile's Brewfile
 4. Install Oh My Zsh, Powerlevel10k, and zsh plugins
-5. Symlink dotfiles from `zsh/`, `git/`, and `powerlevel10k/` into `$HOME`
+5. Symlink dotfiles from `zsh/`, `git/`, and `powerlevel10k/` into `$HOME`, except `~/.zshrc`, which it creates as a real file that sources `zsh/.zshrc`
 6. Create `~/.secrets` from `.secrets.example` (fill in API keys/tokens)
 7. Create `~/.gitconfig.local` (fill in your name and email)
 
@@ -73,6 +73,7 @@ For project runtimes that need exact versions, use the already-installed mise wi
 | File | Purpose |
 |---|---|
 | `~/.secrets` | API keys, tokens — sourced by `.zshrc`, never committed |
+| `~/.zshrc` | Sources `zsh/.zshrc`; tools such as Herd append their lines here |
 | `~/.zshrc.local` | Shell overrides specific to this machine |
 | `~/.gitconfig.local` | Git user name and email |
 | `~/.dotfiles_profile` | Active profile (`work`, `personal`, or `agent`) — set by `install.sh` |

@@ -28,6 +28,6 @@ for f in "$DOTFILES/zsh/conf.d"/*.zsh; do
 done
 
 # Machine-local overrides (outside repo, never committed).
-# Herd injects PHP binary/config vars here after updates — move them to ~/.zshrc.local.
+# ~/.zshrc is a real file that sources this one; installers append there, not here.
 [[ -f ~/.secrets ]] && source ~/.secrets
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

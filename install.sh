@@ -79,12 +79,19 @@ mkdir -p "$HOME/.nvm"
 
 # ── 10. Symlink topics ────────────────────────────────────────────────────────
 echo "==> Symlinking dotfiles..."
+# ~/.zshrc is a real file that sources the repo's copy, so lines appended by
+# other installers (Herd, DevRelay, ...) stay out of the repo.
+zshrc_source='source "$DOTFILES/zsh/.zshrc"'
 for topic in zsh git powerlevel10k; do
   for file in "$DOTFILES/$topic"/.*; do
     name="$(basename "$file")"
     [[ "$name" == "." || "$name" == ".." ]] && continue
     [[ -d "$file" ]] && continue   # skip conf.d and other subdirs
     target="$HOME/$name"
+    if [[ "$name" == ".zshrc" && ! -L "$target" ]] && grep -qsxF "$zshrc_source" "$target"; then
+      echo "  Keeping ~/.zshrc (already sources $file)"
+      continue
+    fi
     if [[ -e "$target" && ! -L "$target" ]]; then
       backup="${target}.backup"
       backup_index=0
@@ -94,6 +101,12 @@ for topic in zsh git powerlevel10k; do
       done
       echo "  Backing up $target → $backup"
       mv "$target" "$backup"
+    fi
+    if [[ "$name" == ".zshrc" ]]; then
+      rm -f "$target"   # an old symlink would send the write into the repo
+      printf '%s\n' "# Machine-local, not in the dotfiles repo. Tools may append below." "$zshrc_source" > "$target"
+      echo "  Created: ~/.zshrc (sources $file)"
+      continue
     fi
     ln -sf "$file" "$target"
     echo "  Linked: ~/$name → $file"
